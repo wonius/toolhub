@@ -8,6 +8,9 @@
     <!-- Diff 工具专用界面 -->
     <DiffPanel v-else-if="toolStore.currentToolId === 'diff'" />
 
+    <!-- JSON 格式化专用界面 -->
+    <JsonPanel v-else-if="toolStore.currentToolId === 'json'" />
+
     <template v-else>
       <!-- 动态表单渲染（包含操作按钮） -->
       <ToolRenderer />
@@ -51,6 +54,7 @@ import { Tools, CopyDocument, Refresh } from '@element-plus/icons-vue'
 import { useToolStore } from '@/stores/toolStore'
 import ToolRenderer from './ToolRenderer.vue'
 import DiffPanel from './DiffPanel.vue'
+import JsonPanel from './JsonPanel.vue'
 import { ElMessage } from 'element-plus'
 
 const toolStore = useToolStore()

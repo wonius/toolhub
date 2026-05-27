@@ -48,7 +48,7 @@
         <div class="output-header">
           <span>原始版本</span>
         </div>
-        <div class="output-content">
+        <div class="output-content" ref="leftScrollRef" @scroll="syncScroll('left')">
           <div
             v-for="(line, idx) in diffResult.left_lines"
             :key="idx"
@@ -75,7 +75,7 @@
         <div class="output-header">
           <span>修改后版本</span>
         </div>
-        <div class="output-content">
+        <div class="output-content" ref="rightScrollRef" @scroll="syncScroll('right')">
           <div
             v-for="(line, idx) in diffResult.right_lines"
             :key="idx"
@@ -115,6 +115,9 @@ const leftText = ref('')
 const rightText = ref('')
 const isComparing = ref(false)
 const diffResult = ref<any>(null)
+const leftScrollRef = ref<HTMLElement | null>(null)
+const rightScrollRef = ref<HTMLElement | null>(null)
+let syncing = false
 
 async function compare() {
   if (!leftText.value.trim() || !rightText.value.trim()) {
@@ -144,6 +147,25 @@ function getIndicator(type: string, side: 'left' | 'right'): string {
   if (type === 'replaced') return '~'
   if (type === 'placeholder') return ''
   return ' '
+}
+
+function syncScroll(source: 'left' | 'right') {
+  if (syncing) return
+  syncing = true
+  const leftEl = leftScrollRef.value
+  const rightEl = rightScrollRef.value
+  if (!leftEl || !rightEl) {
+    syncing = false
+    return
+  }
+  const maxLeft = leftEl.scrollHeight - leftEl.clientHeight || 1
+  const maxRight = rightEl.scrollHeight - rightEl.clientHeight || 1
+  if (source === 'left') {
+    rightEl.scrollTop = (leftEl.scrollTop / maxLeft) * maxRight
+  } else {
+    leftEl.scrollTop = (rightEl.scrollTop / maxRight) * maxLeft
+  }
+  syncing = false
 }
 </script>
 

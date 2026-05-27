@@ -18,6 +18,12 @@ class PromptCompressTool(BaseTool):
                     "enum": ["compress", "decompress"],
                     "description": "操作类型"
                 },
+                "newline_format": {
+                    "type": "string",
+                    "enum": ["escaped", "spaces"],
+                    "description": "换行符格式",
+                    "default": "escaped"
+                },
                 "content": {
                     "type": "string",
                     "description": "输入内容"
@@ -41,18 +47,22 @@ class PromptCompressTool(BaseTool):
     def execute(self, params: Dict[str, Any]) -> Dict[str, Any]:
         action = params.get("action", "compress")
         content = params.get("content", "")
+        newline_format = params.get("newline_format", "escaped")
 
         if action == "compress":
-            result = self._compress(content)
+            result = self._compress(content, newline_format)
         else:
-            result = self._decompress(content)
+            result = self._decompress(content, newline_format)
 
         return {"result": result}
 
-    def _compress(self, text: str) -> str:
-        # 换行符 -> \n 字符串（两个字符）
+    def _compress(self, text: str, newline_format: str = "escaped") -> str:
         text = text.replace('\r\n', '\n').replace('\r', '\n')
-        text = text.replace('\n', '\\n')
+
+        if newline_format == "escaped":
+            text = text.replace('\n', '\\n')
+        else:
+            text = text.replace('\n', '  ')  # 双空格
 
         # 英文双引号 -> 中文双引号（成对替换）
         result = []
@@ -61,10 +71,10 @@ class PromptCompressTool(BaseTool):
         while i < len(text):
             if text[i] == '"':
                 if not quote_open:
-                    result.append('“')  # 中文左引号 "
+                    result.append('“')  # 中文左引号
                     quote_open = True
                 else:
-                    result.append('”')  # 中文右引号 "
+                    result.append('”')  # 中文右引号
                     quote_open = False
                 i += 1
             else:
@@ -72,9 +82,13 @@ class PromptCompressTool(BaseTool):
                 i += 1
         return ''.join(result)
 
-    def _decompress(self, text: str) -> str:
-        # \n 字符串 -> 换行符
-        text = text.replace('\\n', '\n')
+    def _decompress(self, text: str, newline_format: str = "escaped") -> str:
         # 中文双引号 -> 英文双引号
         text = text.replace('“', '"').replace('”', '"')
+
+        if newline_format == "escaped":
+            text = text.replace('\\n', '\n')
+        else:
+            text = text.replace('  ', '\n')
+
         return text

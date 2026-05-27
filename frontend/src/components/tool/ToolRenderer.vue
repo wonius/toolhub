@@ -34,8 +34,8 @@
             </el-radio-button>
           </el-radio-group>
         </div>
-        <!-- 操作按钮在同一行 -->
-        <div class="action-buttons-inline">
+        <!-- 只在第一个枚举字段后显示操作按钮 -->
+        <div v-if="key === firstEnumKey" class="action-buttons-inline">
           <el-button size="small" @click="toolStore.swap" :disabled="!toolStore.outputValue">
             <el-icon><Refresh /></el-icon> 交换
           </el-button>
@@ -78,6 +78,11 @@ const hasEnumField = computed(() => {
   return Object.values(inputSchema.value.properties || {}).some(
     (config: any) => config.enum
   )
+})
+
+const firstEnumKey = computed(() => {
+  const props = inputSchema.value.properties || {}
+  return Object.keys(props).find((k) => props[k].enum) || null
 })
 
 function getActionLabel(action: string): string {

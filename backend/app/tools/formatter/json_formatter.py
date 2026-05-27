@@ -59,4 +59,7 @@ class JSONFormatterTool(BaseTool):
         except Exception as e:
             return {"error": f"处理失败: {str(e)}"}
 
-        return {"result": result}
+        return {
+            "result": result,
+            "parsed": parsed
+        }
